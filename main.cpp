@@ -1,49 +1,37 @@
 #include "raylib.h"
 
+#define WINDOW_WIDTH            (960u)
+#define WINDOW_HEIGHT           (544u)
+
+#define PIXEL_SCALE             (8u)
+
+#define PIXEL_WIDTH             (WINDOW_WIDTH / PIXEL_SCALE)
+#define PIXEL_HEIGHT            (WINDOW_HEIGHT / PIXEL_SCALE)
+
+#define COL_BACKGROUND          Color{40, 40, 40, 255}
+#define COL_CIRCUIT_BOARD       Color{10, 141, 73, 255}
+#define COL_CIRCUIT_BOARD_LIGHT Color{19, 173, 93, 255}
+#define COL_CIRCUIT_BOARD_DARK  Color{6, 117, 59, 255}
+
 int main() {
-    InitWindow(960, 540, "Runtime Pixel Art");
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Runtime Pixel Art");
     SetTargetFPS(60);
-
-    const int w = 16;
-    const int h = 16;
-
-    // 1. Create an empty pixel buffer in CPU memory (RAM)
-    Image img = GenImageColor(w, h, BLANK);
-
-    // 2. Paint pixels procedurally (example: symmetrical retro badge/gem)
-    Color border = Color{ 30, 30, 46, 255 };
-    Color fill   = Color{ 243, 139, 168, 255 };
-    Color shine  = Color{ 255, 255, 255, 255 };
-
-    for (int y = 2; y < h - 2; ++y) {
-        for (int x = 2; x < w / 2; ++x) {
-            if ((x + y) % 3 != 0) {
-                ImageDrawPixel(&img, x, y, fill);
-                // Mirror horizontally for classic procedural sprite symmetry
-                ImageDrawPixel(&img, (w - 1) - x, y, fill);
-            }
-        }
-    }
-
-    // Add a tiny top-left highlight pixel
-    ImageDrawPixel(&img, 4, 4, shine);
-    (void)border;
-
-    // 3. Upload to GPU texture and free CPU Image copy
-    Texture2D sprite = LoadTextureFromImage(img);
-    UnloadImage(img);
-    SetTextureFilter(sprite, TEXTURE_FILTER_POINT);
 
     while (!WindowShouldClose()) {
         BeginDrawing();
-        ClearBackground(Color{ 24, 24, 36, 255 });
+        ClearBackground(COL_BACKGROUND);
 
-        DrawTextureEx(sprite, Vector2{ 200.0f, 120.0f }, 0.0f, 8.0f, WHITE);
+        DrawRectangle(PIXEL_SCALE * 2u, PIXEL_SCALE * 2u, PIXEL_SCALE * (PIXEL_WIDTH - 4u), PIXEL_SCALE * (PIXEL_HEIGHT - 4u), COL_CIRCUIT_BOARD);
+
+        DrawRectangle(PIXEL_SCALE * 2u, PIXEL_SCALE * (PIXEL_HEIGHT - 3u), PIXEL_SCALE * (PIXEL_WIDTH - 4u), PIXEL_SCALE, COL_CIRCUIT_BOARD_DARK);
+        DrawRectangle(PIXEL_SCALE * (PIXEL_WIDTH - 3u), PIXEL_SCALE * 2u, PIXEL_SCALE, PIXEL_SCALE * (PIXEL_HEIGHT - 4u), COL_CIRCUIT_BOARD_DARK);
+
+        DrawRectangle(PIXEL_SCALE * 2u, PIXEL_SCALE * 2u, PIXEL_SCALE * (PIXEL_WIDTH - 4u), PIXEL_SCALE, COL_CIRCUIT_BOARD_LIGHT);
+        DrawRectangle(PIXEL_SCALE * 2u, PIXEL_SCALE * 2u, PIXEL_SCALE, PIXEL_SCALE * (PIXEL_HEIGHT - 4u), COL_CIRCUIT_BOARD_LIGHT);
 
         EndDrawing();
     }
 
-    UnloadTexture(sprite);
     CloseWindow();
     return 0;
 }
